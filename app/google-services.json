@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "628960620345",
+    "firebase_url": "https://agnispereblockingsystem-9e8be-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "agnispereblockingsystem-9e8be",
+    "storage_bucket": "agnispereblockingsystem-9e8be.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:628960620345:android:80c92810ab343ad87c42e8",
+        "android_client_info": {
+          "package_name": "com.example.agnispereblockingsystem"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "628960620345-g7hnvg13fdr1p7fonvkjuo557lak65q0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.agnispereblockingsystem",
+            "certificate_hash": "ec743ac6a1e0790d4f69d726f3a3be442274b4da"
+          }
+        },
+        {
+          "client_id": "628960620345-seopkk18343kv66scclkqd0j8hifn3pd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCAjGBShADEwv25U72M9i0dEJcmmfr2VZo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "628960620345-seopkk18343kv66scclkqd0j8hifn3pd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

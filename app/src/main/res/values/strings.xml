@@ -1,0 +1,46 @@
+<resources>
+    <string name="app_name">Agnispere Blocking System</string>
+    <string name="accessibility_description">Agnispere monitors links on screen to detect scams automatically</string>
+    <string name="default_web_client_id">628960620345-seopkk18343kv66scclkqd0j8hifn3pd.apps.googleusercontent.com</string>
+
+    <!-- Login Screen -->
+    <string name="login_title">Agnispere</string>
+    <string name="login_subtitle">Blocking System</string>
+    <string name="login_welcome">Secure Your Digital Life</string>
+    <string name="login_desc">AI-powered protection against scam links and digital threats.</string>
+    <string name="btn_google_signin">Sign in with Google</string>
+    <string name="btn_guest_signin">Continue as Guest</string>
+    <string name="privacy_note">Your privacy is our priority. Your data is encrypted and protected.</string>
+
+    <!-- Dashboard -->
+    <string name="greeting_hello">Hello,</string>
+    <string name="status_protected">Real-time Protection Active</string>
+    <string name="stat_total_scans">Total Scans</string>
+    <string name="stat_blocked">Blocked</string>
+    <string name="stat_suspicious">Suspicious</string>
+    <string name="stat_reports">Reports</string>
+
+    <!-- Actions -->
+    <string name="action_scan">Scan Link</string>
+    <string name="action_report">Report Scam</string>
+    <string name="action_history">History</string>
+    <string name="action_protection">Protection</string>
+    <string name="action_profile">Profile</string>
+
+    <!-- Scan -->
+    <string name="scan_hint">Enter or paste URL here</string>
+    <string name="btn_scan">Analyze Link</string>
+    <string name="btn_paste">Paste Link</string>
+
+    <!-- Report -->
+    <string name="report_link_hint">Scam URL</string>
+    <string name="report_desc_hint">Describe the scam activity...</string>
+    <string name="report_screenshot">Upload Screenshot</string>
+    <string name="btn_submit_report">Submit Secure Report</string>
+
+    <!-- Profile -->
+    <string name="profile_id_label">Secure User ID</string>
+    <string name="profile_account_type">Account Type</string>
+    <string name="profile_joined">Member Since</string>
+    <string name="btn_logout">Logout Securely</string>
+</resources>
