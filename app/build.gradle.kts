@@ -1,9 +1,8 @@
-import java.util.Properties
+﻿import java.util.Properties
 import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
-    id("com.google.gms.google-services")
 }
 
 android {
@@ -63,10 +62,6 @@ dependencies {
 
     implementation("com.android.volley:volley:1.2.1")
 
-    implementation(platform("com.google.firebase:firebase-bom:34.10.0"))
-    implementation("com.google.firebase:firebase-auth")
-    implementation("com.google.firebase:firebase-database")
-
     implementation("com.google.android.gms:play-services-auth:21.0.0")
 
     // For Screenshot Scanning (OCR)
@@ -87,4 +82,9 @@ dependencies {
     
     // Guava for Gemini's ListenableFuture
     implementation("com.google.guava:guava:31.1-android")
+}
+
+
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "windows-1252"
 }

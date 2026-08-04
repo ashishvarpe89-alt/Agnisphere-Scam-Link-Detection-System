@@ -8,10 +8,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="com.example.agnispereblockingsystem" />
-                  <option name="mobileSdkAppId" value="1:628960620345:android:80c92810ab343ad87c42e8" />
-                  <option name="projectId" value="agnispereblockingsystem-9e8be" />
-                  <option name="projectNumber" value="628960620345" />
+                  <option name="appId" value="PLACEHOLDER" />
+                  <option name="mobileSdkAppId" value="" />
+                  <option name="projectId" value="" />
+                  <option name="projectNumber" value="" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />

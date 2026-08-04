@@ -40,10 +40,6 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
 import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
@@ -77,8 +73,6 @@ public class LinkScannerService extends AccessibilityService implements SensorEv
     private int notifId = 8000;
     private TextRecognizer textRecognizer;
 
-    private FirebaseAuth mAuth;
-    private DatabaseReference scansRef;
 
     private SensorManager sensorManager;
     private float acceleration;
@@ -105,9 +99,6 @@ public class LinkScannerService extends AccessibilityService implements SensorEv
         textRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
         createNotificationChannels();
         startShieldForeground();
-
-        mAuth = FirebaseAuth.getInstance();
-        updateFirebaseRef();
 
         sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
         if (sensorManager != null) {
@@ -176,17 +167,6 @@ public class LinkScannerService extends AccessibilityService implements SensorEv
             );
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
-        }
-    }
-
-    private void updateFirebaseRef() {
-        FirebaseUser currentUser = mAuth.getCurrentUser();
-        if (currentUser != null) {
-            scansRef = FirebaseDatabase
-                    .getInstance("https://agnispereblockingsystem-9e8be-default-rtdb.asia-southeast1.firebasedatabase.app/")
-                    .getReference("users")
-                    .child(currentUser.getUid())
-                    .child("scans");
         }
     }
 
@@ -407,7 +387,7 @@ public class LinkScannerService extends AccessibilityService implements SensorEv
                                     senderName
                             );
                             showOverlayAlert(sourceApp, senderName, "Cloud Block", url);
-                            saveToFirebase(url, "BLOCKED", sourceApp, senderName);
+                            saveToBackend(url, "BLOCKED", sourceApp, senderName);
                         }
                     },
                     error -> Log.e(TAG, "Safe Browsing check failed", error)
@@ -572,7 +552,7 @@ public class LinkScannerService extends AccessibilityService implements SensorEv
                     senderName
             );
             showOverlayAlert(sourceApp, senderName, "AI Pattern Match", url);
-            saveToFirebase(url, "SCAM", sourceApp, senderName);
+            saveToBackend(url, "SCAM", sourceApp, senderName);
         } else {
             checkCloudSafeBrowsing(url, sourceApp, senderName);
         }
@@ -593,19 +573,17 @@ public class LinkScannerService extends AccessibilityService implements SensorEv
         }
     }
 
-    private void saveToFirebase(String url, String result, String app, String senderName) {
-        if (scansRef != null) {
-            HashMap<String, Object> data = new HashMap<>();
-            data.put("url", url);
-            data.put("result", result);
-            data.put("sourceApp", app);
-            data.put("senderName", senderName != null ? senderName : "");
-            data.put("timestamp", System.currentTimeMillis());
-            scansRef.push().setValue(data);
-        }
+    private void saveToBackend(String url, String result, String app, String senderName) {
+        String userId = getSharedPreferences("agnispere", MODE_PRIVATE).getString("user_id", "GUEST");
+        BackendApi.saveScan(this, userId, url, result, app, senderName);
     }
 
     @Override
     public void onInterrupt() {
     }
 }
+
+
+
+
+

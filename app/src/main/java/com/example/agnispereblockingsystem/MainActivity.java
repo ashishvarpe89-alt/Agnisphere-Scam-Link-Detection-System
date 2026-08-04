@@ -46,10 +46,6 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -106,10 +102,8 @@ public class MainActivity extends AppCompatActivity {
     private ScrollView svAiChat;
     private EditText etAiQuery;
 
-    // Firebase & Networking
+    // Backend networking
     private RequestQueue requestQueue;
-    private FirebaseAuth mAuth;
-    private DatabaseReference scansRef, reportsRef;
 
     // Data and Stats
     private int countBlocked = 0;
@@ -161,8 +155,7 @@ public class MainActivity extends AppCompatActivity {
 
         initializeKnowledgeBase();
         requestNotificationPermission();
-        mAuth = FirebaseAuth.getInstance();
-        FirebaseUser currentUser = mAuth.getCurrentUser();
+        SharedPreferences userPrefs = getSharedPreferences("agnispere", MODE_PRIVATE);
         
         // UI Components
         ivProfileTop = findViewById(R.id.ivProfileTop);
@@ -222,19 +215,13 @@ public class MainActivity extends AppCompatActivity {
         cardAiAssistant = findViewById(R.id.cardAiAssistant);
         cardDeepScanAi = findViewById(R.id.cardDeepScanAi);
 
-        if (currentUser != null) {
-            String name = currentUser.getDisplayName() != null ? currentUser.getDisplayName() : "User";
-            tvUserName.setText(name);
-            tvProfileName.setText(name);
-            tvProfileEmail.setText(currentUser.getEmail());
-            tvProfileUserId.setText(currentUser.getUid().substring(0, 12).toUpperCase());
-            scansRef = FirebaseDatabase.getInstance("https://agnispereblockingsystem-9e8be-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("users").child(currentUser.getUid()).child("scans");
-            reportsRef = FirebaseDatabase.getInstance("https://agnispereblockingsystem-9e8be-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("users").child(currentUser.getUid()).child("reports");
-        } else {
-            tvUserName.setText("Guest User");
-            tvProfileName.setText("Guest User");
-            tvProfileUserId.setText("GUEST-" + System.currentTimeMillis() % 10000);
-        }
+        String name = userPrefs.getString("user_name", "Guest User");
+        String email = userPrefs.getString("user_email", "");
+        String userId = userPrefs.getString("user_id", "GUEST");
+        tvUserName.setText(name);
+        tvProfileName.setText(name);
+        tvProfileEmail.setText(email);
+        tvProfileUserId.setText(userId.length() > 12 ? userId.substring(0, 12).toUpperCase() : userId.toUpperCase());
 
         loadProfilePhoto();
         requestQueue = Volley.newRequestQueue(this);
@@ -268,7 +255,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnLogout).setOnClickListener(v -> {
-            mAuth.signOut();
+            getSharedPreferences("agnispere", MODE_PRIVATE).edit().clear().apply();
             startActivity(new Intent(this, LoginActivity.class));
             finish();
         });
@@ -574,13 +561,8 @@ public class MainActivity extends AppCompatActivity {
         payload.put("parallel_call", true);
         payload.put("contact_count", emergencyContacts.size());
 
-        if (mAuth.getCurrentUser() != null) {
-            payload.put("user_id", mAuth.getCurrentUser().getUid());
-            payload.put("user_name", tvProfileName.getText().toString().trim());
-        } else {
-            payload.put("user_id", tvProfileUserId.getText().toString().trim());
-            payload.put("user_name", tvProfileName.getText().toString().trim());
-        }
+        payload.put("user_id", getSharedPreferences("agnispere", MODE_PRIVATE).getString("user_id", "GUEST"));
+        payload.put("user_name", tvProfileName.getText().toString().trim());
 
         JSONArray contacts = new JSONArray();
         for (EmergencyContact contact : emergencyContacts) {
@@ -1349,7 +1331,7 @@ public class MainActivity extends AppCompatActivity {
     private void saveHistory(String url, String result) {
         historyItems.add(0, new String[]{url, result});
         updateHistoryUI();
-        saveScanToFirebase(url, result);
+        BackendApi.saveScan(this, getSharedPreferences("agnispere", MODE_PRIVATE).getString("user_id", "GUEST"), url, result, "manual_scan", null);
         saveLocalHistory();
     }
 
@@ -1360,16 +1342,9 @@ public class MainActivity extends AppCompatActivity {
             reportedLinks.add(0, url + " (" + reason + ")");
             updateReportListUI();
             saveReportedLinks();
-            if (reportsRef != null) {
-                HashMap<String, Object> data = new HashMap<>();
-                data.put("url", url);
-                data.put("reason", reason);
-                data.put("timestamp", System.currentTimeMillis());
-                reportsRef.push().setValue(data);
-            }
+            BackendApi.saveReport(this, getSharedPreferences("agnispere", MODE_PRIVATE).getString("user_id", "GUEST"), url, reason);
         }
     }
-
     private void updateReportListUI() {
         if (reportListProfile == null) return;
         reportListProfile.removeAllViews();
@@ -1440,14 +1415,6 @@ public class MainActivity extends AppCompatActivity {
         } catch (java.io.FileNotFoundException e) {} catch (Exception e) { Log.e(TAG, "Error loading local history", e); }
     }
 
-    private void saveScanToFirebase(String url, String result) {
-        if (scansRef != null) {
-            HashMap<String, Object> scanData = new HashMap<>();
-            scanData.put("url", url); scanData.put("result", result);
-            scanData.put("timestamp", System.currentTimeMillis()); scansRef.push().setValue(scanData);
-        }
-    }
-
     private void updateHistoryUI() {
         if (historyListHome != null) historyListHome.removeAllViews();
         if (historyListMain != null) historyListMain.removeAllViews();
@@ -1515,3 +1482,4 @@ public class MainActivity extends AppCompatActivity {
     }
 
 }
+
